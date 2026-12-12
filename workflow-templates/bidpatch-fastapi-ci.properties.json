@@ -1,0 +1,5 @@
+{
+  "name": "BidPatch FastAPI CI",
+  "description": "Runs the Agent unit tests and serves the FastAPI OpenAPI schema.",
+  "filePatterns": ["^agent/requirements\\.txt$"]
+}

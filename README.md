@@ -6,6 +6,7 @@
 | --- | --- |
 | [Node CI](workflow-templates/bidpatch-node-ci.yml) | Node.js 22에서 의존성 설치, 린트, 등록된 테스트, 빌드, Vite 프리뷰 HTTP 응답 |
 | [Spring Boot CI](workflow-templates/bidpatch-spring-ci.yml) | Java 21 및 임시 MySQL 8.4에서 Gradle 테스트와 JAR 빌드, 패키징한 서버의 HTTP 응답 |
+| [FastAPI CI](workflow-templates/bidpatch-fastapi-ci.yml) | Python 3.12에서 Agent 단위 테스트와 Uvicorn의 OpenAPI HTTP 응답 |
 
 기본 브랜치 대상 PR과 기본 브랜치에 대한 푸시에서 CI가 실행됩니다. 각 앱 저장소의 **Settings → Rules → Rulesets**에서 [공통 규칙](rulesets/ci-required.json)을 가져오면 기본 브랜치의 PR과 GitHub Actions의 `CI / Test and run` 통과가 필수로 설정됩니다. 승인 인원은 0명입니다. 필수 검사 목록에 추가하기 전에 대상 저장소에서 워크플로를 한 번 성공시킵니다.
 
