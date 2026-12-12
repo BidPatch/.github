@@ -1,0 +1,5 @@
+{
+  "name": "BidPatch Node CI",
+  "description": "Runs npm lint, available tests, and a Vite production preview.",
+  "filePatterns": ["^package-lock\\.json$"]
+}

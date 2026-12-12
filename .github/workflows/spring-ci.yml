@@ -1,0 +1,55 @@
+name: Spring Boot CI
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test and run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: bidpatch
+          MYSQL_USER: bidpatch
+          MYSQL_PASSWORD: ci-password
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      BIDPATCH_DB_URL: jdbc:mysql://127.0.0.1:${{ job.services.mysql.ports[3306] }}/bidpatch?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      BIDPATCH_DB_USER: bidpatch
+      BIDPATCH_DB_PASSWORD: ci-password
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew --no-daemon test bootJar
+      - name: Verify the packaged server responds
+        shell: bash
+        run: |
+          jars=(build/libs/*.jar)
+          java -jar "${jars[0]}" --server.address=127.0.0.1 --server.port=8080 > "$RUNNER_TEMP/spring.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          status=$(curl --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 \
+            --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/) || status=
+          # Spring returns 404 until the application defines a route at /.
+          case "$status" in
+            2[0-9][0-9]|404) ;;
+            *) cat "$RUNNER_TEMP/spring.log"; exit 1 ;;
+          esac

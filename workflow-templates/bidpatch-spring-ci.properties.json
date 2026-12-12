@@ -1,0 +1,5 @@
+{
+  "name": "BidPatch Spring Boot CI",
+  "description": "Runs Gradle tests and starts the packaged Spring Boot app with MySQL.",
+  "filePatterns": ["^gradlew$"]
+}
