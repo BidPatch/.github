@@ -26,10 +26,6 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
-    env:
-      BIDPATCH_DB_URL: jdbc:mysql://127.0.0.1:${{ job.services.mysql.ports[3306] }}/bidpatch?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
-      BIDPATCH_DB_USER: bidpatch
-      BIDPATCH_DB_PASSWORD: ci-password
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,6 +35,15 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      - name: Configure the CI database
+        env:
+          MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          {
+            echo "BIDPATCH_DB_URL=jdbc:mysql://127.0.0.1:$MYSQL_PORT/bidpatch?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+            echo "BIDPATCH_DB_USER=bidpatch"
+            echo "BIDPATCH_DB_PASSWORD=ci-password"
+          } >> "$GITHUB_ENV"
       - run: ./gradlew --no-daemon test bootJar
       - name: Verify the packaged server responds
         shell: bash
